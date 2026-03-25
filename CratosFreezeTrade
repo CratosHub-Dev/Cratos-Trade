@@ -1,0 +1,121 @@
+-- Cratos FreezeTrade - Snowy UI with Falling Snow
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local gui = player:WaitForChild("PlayerGui")
+local RunService = game:GetService("RunService")
+
+-- ScreenGui
+local sg = Instance.new("ScreenGui")
+sg.Name = "CratosFreezeTrade"
+sg.ResetOnSpawn = false
+sg.Parent = gui
+
+-- Main Frame (Light Blue)
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 300, 0, 150)
+main.Position = UDim2.new(0.5, -150, 0.5, -75)
+main.BackgroundColor3 = Color3.fromRGB(176, 224, 230)
+main.BorderSizePixel = 0
+main.Parent = sg
+
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 10)
+
+-- Title (Top Right)
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(0, 180, 0, 25)
+title.Position = UDim2.new(1, -190, 0, 8)
+title.BackgroundTransparency = 1
+title.Text = "Cratos FreezeTrade"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextSize = 18
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Right
+title.Parent = main
+
+-- Snowflakes table
+local snowflakes = {}
+
+-- Create snowflakes
+for i = 1, 8 do
+    local snow = Instance.new("TextLabel")
+    snow.Size = UDim2.new(0, 20, 0, 20)
+    snow.Position = UDim2.new(math.random(), 0, math.random(), 0)
+    snow.BackgroundTransparency = 1
+    snow.Text = "❄"
+    snow.TextColor3 = Color3.fromRGB(255, 255, 255)
+    snow.TextSize = 10 + math.random(8)
+    snow.TextTransparency = 0.3 + (math.random() * 0.3)
+    snow.Parent = main
+    
+    table.insert(snowflakes, {
+        label = snow,
+        speed = 0.3 + (math.random() * 0.5),
+        sway = math.random() * 0.02,
+        swayOffset = math.random() * 6.28
+    })
+end
+
+-- Animate snowflakes falling
+RunService.Heartbeat:Connect(function()
+    for _, flake in ipairs(snowflakes) do
+        local currentY = flake.label.Position.Y.Scale
+        local currentX = flake.label.Position.X.Scale
+        
+        -- Fall down
+        currentY = currentY + (flake.speed * 0.01)
+        
+        -- Sway side to side
+        flake.swayOffset = flake.swayOffset + 0.05
+        currentX = currentX + math.sin(flake.swayOffset) * flake.sway
+        
+        -- Reset to top when reaching bottom
+        if currentY > 1 then
+            currentY = -0.1
+            currentX = math.random() * 0.9
+        end
+        
+        -- Keep within bounds horizontally
+        if currentX > 1 then currentX = 0 end
+        if currentX < 0 then currentX = 1 end
+        
+        flake.label.Position = UDim2.new(currentX, 0, currentY, 0)
+    end
+end)
+
+-- Freeze Button
+local btn = Instance.new("TextButton")
+btn.Size = UDim2.new(0, 180, 0, 50)
+btn.Position = UDim2.new(0.5, -90, 0.6, 0)
+btn.BackgroundColor3 = Color3.fromRGB(70, 130, 180)
+btn.Text = "FREEZE TRADE"
+btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+btn.TextSize = 16
+btn.Font = Enum.Font.GothamBold
+btn.Parent = main
+
+Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+
+-- Status
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(0, 100, 0, 20)
+status.Position = UDim2.new(0.5, -50, 0.9, 0)
+status.BackgroundTransparency = 1
+status.Text = "OFF"
+status.TextColor3 = Color3.fromRGB(255, 255, 255)
+status.TextSize = 14
+status.Parent = main
+
+-- Toggle
+local frozen = false
+btn.MouseButton1Click:Connect(function()
+    frozen = not frozen
+    if frozen then
+        btn.BackgroundColor3 = Color3.fromRGB(0, 191, 255)
+        btn.Text = "FREEZE TRADE ❄"
+        status.Text = "FROZEN"
+    else
+        btn.BackgroundColor3 = Color3.fromRGB(70, 130, 180)
+        btn.Text = "FREEZE TRADE"
+        status.Text = "OFF"
+    end
+end)
